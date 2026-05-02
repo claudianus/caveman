@@ -21,13 +21,18 @@ process.stdin.on('end', () => {
     // "talk like caveman"). README tells users they can say these, but the hook
     // only matched /caveman commands — flag file and statusline stayed out of sync.
     if (/\b(activate|enable|turn on|start|talk like)\b.*\bcaveman\b/i.test(prompt) ||
-        /\bcaveman\b.*\b(mode|activate|enable|turn on|start)\b/i.test(prompt) ||
-        /(동굴모드|짧게|토큰 절약|한글 전용)/i.test(prompt)) {
+        /\bcaveman\b.*\b(mode|activate|enable|turn on|start)\b/i.test(prompt)) {
       if (!/\b(stop|disable|turn off|deactivate)\b/i.test(prompt)) {
         const mode = getDefaultMode();
         if (mode !== 'off') {
           safeWriteFlag(flagPath, mode);
         }
+      }
+    }
+
+    if (/(한국어|한글|korean|ko).*(caveman|동굴|짧게|토큰)|\b(caveman|동굴)\b.*(한국어|한글|korean|ko)/i.test(prompt)) {
+      if (!/\b(stop|disable|turn off|deactivate)\b/i.test(prompt)) {
+        safeWriteFlag(flagPath, 'ko-ultra');
       }
     }
 
@@ -51,6 +56,9 @@ process.stdin.on('end', () => {
         else if (arg === 'wenyan-lite') mode = 'wenyan-lite';
         else if (arg === 'wenyan' || arg === 'wenyan-full') mode = 'wenyan';
         else if (arg === 'wenyan-ultra') mode = 'wenyan-ultra';
+        else if (arg === 'ko' || arg === 'korean' || arg === 'ko-full') mode = 'ko-full';
+        else if (arg === 'ko-lite' || arg === 'korean-lite') mode = 'ko-lite';
+        else if (arg === 'ko-ultra' || arg === 'korean-ultra') mode = 'ko-ultra';
         else mode = getDefaultMode();
       }
 
@@ -64,8 +72,7 @@ process.stdin.on('end', () => {
     // Detect deactivation — natural language and slash commands
     if (/\b(stop|disable|deactivate|turn off)\b.*\bcaveman\b/i.test(prompt) ||
         /\bcaveman\b.*\b(stop|disable|deactivate|turn off)\b/i.test(prompt) ||
-        /\bnormal mode\b/i.test(prompt) ||
-        /일반 모드/i.test(prompt)) {
+        /\bnormal mode\b/i.test(prompt)) {
       try { fs.unlinkSync(flagPath); } catch (e) {}
     }
 
@@ -87,8 +94,9 @@ process.stdin.on('end', () => {
         hookSpecificOutput: {
           hookEventName: "UserPromptSubmit",
           additionalContext: "CAVEMAN MODE ACTIVE (" + activeMode + "). " +
-            "한국어 전용. 인사/쿠션어/반복 제거. 원인 → 영향. 수정: 방법. 확인: 결과. " +
-            "Code/commits/security: native format."
+            "Drop articles/filler/pleasantries/hedging. Fragments OK. " +
+            (activeMode.startsWith('ko-') ? "Korean mode: dense Korean technical prose. " : "") +
+            "Code/commits/security: write normal."
         }
       }));
     }

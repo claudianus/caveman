@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "caveman",
-  "description": "Korean-only Caveman Ultra mode for Claude Code. Cuts filler while keeping full technical accuracy.",
+  "description": "Ultra-compressed communication mode for Claude Code. Cuts ~75% of tokens while keeping full technical accuracy.",
   "owner": {
     "name": "Julius Brussee",
     "url": "https://github.com/JuliusBrussee"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "caveman",
-      "description": "한국어 전용 Caveman Ultra. 군더더기 제거, 기술 정확도 유지.",
+      "description": "Talk like caveman. Cut ~75% tokens. Keep all technical accuracy. Includes Korean mode.",
       "source": "./",
       "category": "productivity"
     }

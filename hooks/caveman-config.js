@@ -7,7 +7,7 @@
 //      - $XDG_CONFIG_HOME/caveman/config.json (any platform, if set)
 //      - ~/.config/caveman/config.json (macOS / Linux fallback)
 //      - %APPDATA%\caveman\config.json (Windows fallback)
-//   3. 'ultra'
+//   3. 'full'
 
 const fs = require('fs');
 const path = require('path');
@@ -16,6 +16,7 @@ const os = require('os');
 const VALID_MODES = [
   'off', 'lite', 'full', 'ultra',
   'wenyan-lite', 'wenyan', 'wenyan-full', 'wenyan-ultra',
+  'ko-lite', 'ko-full', 'ko-ultra',
   'commit', 'review', 'compress'
 ];
 
@@ -55,7 +56,7 @@ function getDefaultMode() {
   }
 
   // 3. Default
-  return 'ultra';
+  return 'full';
 }
 
 // Symlink-safe flag file write.

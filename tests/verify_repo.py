@@ -225,23 +225,23 @@ def verify_hook_install_flow() -> None:
             ["node", "hooks/caveman-activate.js"],
             env={"HOME": str(home)},
         )
-        ensure("CAVEMAN MODE ACTIVE." in activate.stdout, "activation output missing caveman banner")
+        ensure("CAVEMAN MODE ACTIVE" in activate.stdout, "activation output missing caveman banner")
         ensure("STATUSLINE SETUP NEEDED" not in activate.stdout, "activation should stay quiet when custom statusline exists")
-        ensure((claude_dir / ".caveman-active").read_text() == "ultra", "activation flag should default to ultra")
+        ensure((claude_dir / ".caveman-active").read_text() == "full", "activation flag should default to full")
 
         # Test configurable default mode via CAVEMAN_DEFAULT_MODE env var
         activate_custom = run(
             ["node", "hooks/caveman-activate.js"],
             env={"HOME": str(home), "CAVEMAN_DEFAULT_MODE": "ultra"},
         )
-        ensure("CAVEMAN MODE ACTIVE." in activate_custom.stdout, "activation with custom default missing banner")
+        ensure("CAVEMAN MODE ACTIVE" in activate_custom.stdout, "activation with custom default missing banner")
         ensure((claude_dir / ".caveman-active").read_text() == "ultra", "CAVEMAN_DEFAULT_MODE=ultra should set flag to ultra")
         # Test "off" mode — activation skipped, flag removed
         activate_off = run(
             ["node", "hooks/caveman-activate.js"],
             env={"HOME": str(home), "CAVEMAN_DEFAULT_MODE": "off"},
         )
-        ensure("CAVEMAN MODE ACTIVE." not in activate_off.stdout, "off mode should not emit caveman banner")
+        ensure("CAVEMAN MODE ACTIVE" not in activate_off.stdout, "off mode should not emit caveman banner")
         ensure(not (claude_dir / ".caveman-active").exists(), "off mode should remove flag file")
 
         # Test mode tracker with /caveman when default is off — should NOT write flag
@@ -256,8 +256,8 @@ def verify_hook_install_flow() -> None:
         )
         ensure(not (claude_dir / ".caveman-active").exists(), "/caveman with off default should not write flag")
 
-        # Reset back to ultra for subsequent tests
-        (claude_dir / ".caveman-active").write_text("ultra")
+        # Reset back to full for subsequent tests
+        (claude_dir / ".caveman-active").write_text("full")
 
         run(
             ["node", "hooks/caveman-mode-tracker.js"],
@@ -275,8 +275,20 @@ def verify_hook_install_flow() -> None:
             check=True,
         )
         ensure("CAVEMAN MODE ACTIVE (ultra)" in ultra_prompt.stdout, "mode tracker should emit ultra reinforcement")
-        ensure("한국어 전용" in ultra_prompt.stdout, "mode tracker reinforcement should be Korean-specific")
         ensure((claude_dir / ".caveman-active").read_text() == "ultra", "mode tracker did not record ultra")
+
+        ko_prompt = subprocess.run(
+            ["node", "hooks/caveman-mode-tracker.js"],
+            cwd=ROOT,
+            env={**os.environ, "HOME": str(home)},
+            text=True,
+            input='{"prompt":"/caveman ko-ultra"}',
+            capture_output=True,
+            check=True,
+        )
+        ensure("CAVEMAN MODE ACTIVE (ko-ultra)" in ko_prompt.stdout, "mode tracker should emit ko-ultra reinforcement")
+        ensure("Korean mode" in ko_prompt.stdout, "ko mode reinforcement should mention Korean mode")
+        ensure((claude_dir / ".caveman-active").read_text() == "ko-ultra", "mode tracker did not record ko-ultra")
 
         subprocess.run(
             ["node", "hooks/caveman-mode-tracker.js"],

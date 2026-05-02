@@ -1,6 +1,6 @@
 {
   "name": "caveman",
-  "description": "Korean-only Caveman Ultra mode. Cuts filler while keeping full technical accuracy.",
+  "description": "Ultra-compressed communication mode. Cuts ~75% of tokens while keeping full technical accuracy by speaking like a caveman. Includes Korean mode.",
   "author": {
     "name": "Julius Brussee",
     "url": "https://github.com/JuliusBrussee"
