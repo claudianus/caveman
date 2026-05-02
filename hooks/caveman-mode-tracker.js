@@ -21,7 +21,8 @@ process.stdin.on('end', () => {
     // "talk like caveman"). README tells users they can say these, but the hook
     // only matched /caveman commands — flag file and statusline stayed out of sync.
     if (/\b(activate|enable|turn on|start|talk like)\b.*\bcaveman\b/i.test(prompt) ||
-        /\bcaveman\b.*\b(mode|activate|enable|turn on|start)\b/i.test(prompt)) {
+        /\bcaveman\b.*\b(mode|activate|enable|turn on|start)\b/i.test(prompt) ||
+        /(동굴모드|짧게|토큰 절약|한글 전용)/i.test(prompt)) {
       if (!/\b(stop|disable|turn off|deactivate)\b/i.test(prompt)) {
         const mode = getDefaultMode();
         if (mode !== 'off') {
@@ -30,10 +31,10 @@ process.stdin.on('end', () => {
       }
     }
 
-    // Match /caveman commands
-    if (prompt.startsWith('/caveman')) {
+    // Match /caveman and Codex $caveman commands
+    if (prompt.startsWith('/caveman') || prompt.startsWith('$caveman')) {
       const parts = prompt.split(/\s+/);
-      const cmd = parts[0]; // /caveman, /caveman-commit, /caveman-review, etc.
+      const cmd = parts[0]; // /caveman, $caveman, /caveman-commit, etc.
       const arg = parts[1] || '';
 
       let mode = null;
@@ -44,7 +45,7 @@ process.stdin.on('end', () => {
         mode = 'review';
       } else if (cmd === '/caveman-compress' || cmd === '/caveman:caveman-compress') {
         mode = 'compress';
-      } else if (cmd === '/caveman' || cmd === '/caveman:caveman') {
+      } else if (cmd === '/caveman' || cmd === '$caveman' || cmd === '/caveman:caveman') {
         if (arg === 'lite') mode = 'lite';
         else if (arg === 'ultra') mode = 'ultra';
         else if (arg === 'wenyan-lite') mode = 'wenyan-lite';
@@ -63,7 +64,8 @@ process.stdin.on('end', () => {
     // Detect deactivation — natural language and slash commands
     if (/\b(stop|disable|deactivate|turn off)\b.*\bcaveman\b/i.test(prompt) ||
         /\bcaveman\b.*\b(stop|disable|deactivate|turn off)\b/i.test(prompt) ||
-        /\bnormal mode\b/i.test(prompt)) {
+        /\bnormal mode\b/i.test(prompt) ||
+        /일반 모드/i.test(prompt)) {
       try { fs.unlinkSync(flagPath); } catch (e) {}
     }
 
@@ -85,8 +87,8 @@ process.stdin.on('end', () => {
         hookSpecificOutput: {
           hookEventName: "UserPromptSubmit",
           additionalContext: "CAVEMAN MODE ACTIVE (" + activeMode + "). " +
-            "Drop articles/filler/pleasantries/hedging. Fragments OK. " +
-            "Code/commits/security: write normal."
+            "한국어 전용. 인사/쿠션어/반복 제거. 원인 → 영향. 수정: 방법. 확인: 결과. " +
+            "Code/commits/security: native format."
         }
       }));
     }
