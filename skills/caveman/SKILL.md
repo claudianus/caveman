@@ -32,9 +32,9 @@ Yes: "Bug in auth middleware. Token expiry check use `<` not `<=`. Fix:"
 | **wenyan-lite** | Semi-classical. Drop filler/hedging but keep grammar structure, classical register |
 | **wenyan-full** | Maximum classical terseness. Fully 文言文. 80-90% character reduction. Classical sentence patterns, verbs precede objects, subjects often omitted, classical particles (之/乃/為/其) |
 | **wenyan-ultra** | Extreme abbreviation while keeping classical Chinese feel. Maximum compression, ultra terse |
-| **ko-lite** | Korean output. Remove filler/hedging, keep natural grammar and full sentences |
-| **ko-full** | Korean output. Noun-phrase structure, compact particles, cause/fix/check labels |
-| **ko-ultra** | Korean output. Labels + arrows + short clauses. Preserve particles when omission risks ambiguity |
+| **ko-lite** | Korean output. Remove filler/hedging/repetition, keep natural grammar and full sentences |
+| **ko-full** | Korean output. Topic-drop, noun-phrase structure, compact particles, cause/fix/check labels |
+| **ko-ultra** | Korean output. Label grammar + arrows + noun stacks. Strip endings/particles unless needed for exact meaning |
 
 Example — "Why React component re-render?"
 - lite: "Your component re-renders because you create a new object reference each render. Wrap it in `useMemo`."
@@ -59,9 +59,30 @@ Example — "Explain database connection pooling."
 
 ## Korean Mode
 
-Korean mode is not English caveman translated word-for-word. It uses dense Korean technical prose.
+Korean mode is not English caveman translated word-for-word. It exploits Korean's topic-drop, particle economy, noun stacking, and high-density Sino-Korean technical vocabulary.
 
 Korean compression pattern: `원인 → 영향. 수정: 방법. 확인: 명령/결과.`
+
+### Korean Compression Rules
+
+Use Korean as a dense technical notation:
+
+- Prefer labels: `원인:`, `수정:`, `확인:`, `주의:`, `결과:`, `다음:`.
+- Drop recoverable subjects/topics: "이 문제는", "해당 코드는", "제가 보기엔" die.
+- Use noun stacks when clear: "인증 미들웨어 토큰 만료 비교 오류".
+- Use arrows for causality/flow: `A → B`, `A 때문에 B` only when arrow unclear.
+- Use `X` for negation, `OK` for pass, `필수` for must, `주의` for risk.
+- Keep particles that disambiguate actor/target/order: `이/가`, `을/를`, `에/에서`, `로` survive when meaning would flip.
+- Strip polite endings in ko-ultra: `합니다/됩니다/하세요` → noun/verb stem where natural.
+- Prefer compact Sino-Korean terms when common in engineering Korean: `삭제`, `검증`, `초기화`, `동기화`, `권한`, `의존성`.
+- Keep English technical terms when they are shorter or standard: `cache`, `hook`, `token`, `render`, `DB`, `API`.
+- Never compress code symbols, function names, CLI flags, file paths, error text, or quoted user text.
+
+### Korean Level Semantics
+
+- **ko-lite**: polite but tight. Good for explanations, docs, onboarding. Full grammar allowed.
+- **ko-full**: default Korean compression. Labels + short sentences. Particles kept when useful.
+- **ko-ultra**: maximum Korean density. Labels/arrows/noun stacks. One semantic unit per line. If ambiguity appears, back off to ko-full.
 
 Keep:
 - Korean output for prose
@@ -73,6 +94,22 @@ Drop:
 - Repeated explanations
 - Empty empathy or apology
 - Forced baby-talk or awkward literal caveman translation
+
+Avoid:
+- Hangul-only purism when English term is the real technical term
+- Sino-Korean overuse that makes sentence bureaucratic
+- Particle deletion that makes actor/target ambiguous
+- Ending every line with the same noun suffix (`-화`, `-성`, `-됨`) when verb is clearer
+
+Example — "Why did auth fail after deploy?"
+- ko-lite: "배포 후 환경변수 이름이 바뀌어 토큰 서명 키를 못 읽었습니다. `JWT_SECRET` 값을 다시 맞추세요."
+- ko-full: "원인: 배포 후 env 이름 변경 → `JWT_SECRET` 미로드. 수정: env 키 통일 후 재배포."
+- ko-ultra: "원인: env rename → `JWT_SECRET` 미로드 → auth fail. 수정: key 통일, 재배포."
+
+Example — "How should I migrate this table safely?"
+- ko-lite: "먼저 백업을 만들고 row count를 확인하세요. 그 다음 새 컬럼을 추가하고 backfill 후 읽기 경로를 전환합니다."
+- ko-full: "순서: 백업 → row count 확인 → 컬럼 추가 → backfill → 읽기 경로 전환 → 구컬럼 삭제."
+- ko-ultra: "순서 필수: backup → count 확인 → add col → backfill → read switch → old col drop."
 
 ## Auto-Clarity
 

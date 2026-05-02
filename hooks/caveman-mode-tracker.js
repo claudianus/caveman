@@ -95,7 +95,7 @@ process.stdin.on('end', () => {
           hookEventName: "UserPromptSubmit",
           additionalContext: "CAVEMAN MODE ACTIVE (" + activeMode + "). " +
             "Drop articles/filler/pleasantries/hedging. Fragments OK. " +
-            (activeMode.startsWith('ko-') ? "Korean mode: dense Korean technical prose. " : "") +
+            (activeMode.startsWith('ko-') ? "Korean mode: topic-drop, particle economy, noun stacks, labels, arrows. Keep particles when ambiguity risk. " : "") +
             "Code/commits/security: write normal."
         }
       }));
